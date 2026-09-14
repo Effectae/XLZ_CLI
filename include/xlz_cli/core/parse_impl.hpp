@@ -19,15 +19,15 @@ template <OptionMatcher Matcher, ValPtrsViewer ValPtrs>
       auto idx{*it};
       auto val_ptr{valptrs[idx]};
       auto converter{option_matcher.get_converter(idx)};
-      OptNeeds needs{option_matcher.get_needs(idx)};
+      OptTakes takes{option_matcher.get_takes(idx)};
 
-      switch (needs) {
-        case OptNeeds::None:
+      switch (takes) {
+        case OptTakes::No:
           if (auto report = converter({}, val_ptr); !report) [[unlikely]]
             return {i, std::move(report.error())};
           break;
 
-        case OptNeeds::Once:
+        case OptTakes::One:
           if (++i == args_end) [[unlikely]]
             goto _err_missing_argument;
           if (auto opt = *i; option_matcher.is_option(opt)) [[unlikely]]
@@ -40,7 +40,7 @@ template <OptionMatcher Matcher, ValPtrsViewer ValPtrs>
         _err_missing_argument:
           return {i, State{Result::MissingArgument{str_sv}}};
 
-        case OptNeeds::Multi:
+        case OptTakes::Many:
           while (true) {
             if (++i == args_end) [[unlikely]]
               goto _end;

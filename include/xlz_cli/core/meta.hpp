@@ -19,11 +19,11 @@ struct SortedOpts : std::array<Opt, N> {
         }(),} {}
 };
 
-template <std::size_t Sum, std::size_t NameIdx, std::size_t ConverterIdx, std::size_t NeedsIdx,
+template <std::size_t Size, std::size_t NameIdx, std::size_t ConverterIdx, std::size_t TakesIdx,
           class... Ts>
 struct StaticOptionMatcher {
-  std::tuple<std::array<Ts, Sum>...> inner;
-  constexpr static auto sum = Sum;
+  std::tuple<std::array<Ts, Size>...> inner;
+  constexpr static auto size = Size;
 
   template <std::size_t N>
   [[nodiscard]]
@@ -40,8 +40,8 @@ struct StaticOptionMatcher {
     return get_arrays<ConverterIdx>();
   }
   [[nodiscard]]
-  constexpr auto needs() const -> decltype(get_arrays<NeedsIdx>()) const& {
-    return get_arrays<NeedsIdx>();
+  constexpr auto takes() const -> decltype(get_arrays<TakesIdx>()) const& {
+    return get_arrays<TakesIdx>();
   }
 
   [[nodiscard]]
@@ -55,9 +55,9 @@ struct StaticOptionMatcher {
   }
 
   template <class Opt, class Fn>
-  constexpr static auto make_matcher(SortedOpts<Opt, Sum> const& arr, Fn&& to_tuple)
+  constexpr static auto make_matcher(SortedOpts<Opt, Size> const& arr, Fn&& to_tuple)
       -> StaticOptionMatcher {
-    std::tuple<std::array<Ts, Sum>...> ret;
+    std::tuple<std::array<Ts, Size>...> ret;
 
     [&]<std::size_t... Xs>(std::index_sequence<Xs...>) constexpr -> void {
       (
@@ -68,7 +68,7 @@ struct StaticOptionMatcher {
             }(std::index_sequence_for<Ts...>{});
           }(Xs),
           ...);
-    }(std::make_index_sequence<Sum>{});
+    }(std::make_index_sequence<Size>{});
 
     return {ret};
   }
@@ -77,7 +77,7 @@ struct StaticOptionMatcher {
   constexpr auto make_base() const -> XLZ_CLI::Core::Parse::Base::OptionMatcher {
     XLZ_CLI::Core::Parse::Base::OptionMatcher ret{.opt_names = std::get<NameIdx>(inner),
                                                   .converters = std::get<ConverterIdx>(inner),
-                                                  .needs_arr = std::get<NeedsIdx>(inner),};
+                                                  .takes_arr = std::get<TakesIdx>(inner),};
     return ret;
   }
 };

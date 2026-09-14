@@ -34,16 +34,16 @@ struct Result {
   constexpr Result(std::string&& err) : state{ConvertErr{err}} {}
 };
 
-enum class OptNeeds : std::uint8_t {
-  None = 0,
-  Once,
-  Multi,
+enum class OptTakes : std::uint8_t {
+  No = 0,
+  One,
+  Many,
 };
 
 struct Converter {
   using Arg = std::string_view;
   using ValPtr = void*;
-  using Report = std::expected<std::monostate, std::string>;
+  using Report = std::expected<void, std::string>;
 
   using Func = Report(Arg, ValPtr);
   using FuncPtr = Func*;
@@ -63,7 +63,7 @@ concept OptionMatcher = requires(T t) {
   { t.is_option(std::string_view{}) } -> std::same_as<bool>;
   { t.find(std::string_view{}) } -> std::same_as<std::optional<std::size_t> >;
   { t.get_converter(std::size_t{}) } -> std::convertible_to<Converter>;
-  { t.get_needs(std::size_t{}) } -> std::convertible_to<OptNeeds>;
+  { t.get_takes(std::size_t{}) } -> std::convertible_to<OptTakes>;
 };
 
 template <class T>
@@ -77,7 +77,7 @@ using ValPtrsViewer = std::span<Converter::ValPtr>;
 struct OptionMatcher {
   std::span<std::string_view const> opt_names;
   std::span<Converter const> converters;
-  std::span<OptNeeds const> needs_arr;
+  std::span<OptTakes const> takes_arr;
 
   [[nodiscard]]
   static constexpr auto is_option(std::string_view const& arg) -> bool {
@@ -97,8 +97,8 @@ struct OptionMatcher {
     return converters[idx];
   }
   [[nodiscard]]
-  constexpr auto get_needs(std::size_t idx) const -> OptNeeds const& {
-    return needs_arr[idx];
+  constexpr auto get_takes(std::size_t idx) const -> OptTakes const& {
+    return takes_arr[idx];
   }
 };
 };  // namespace Base

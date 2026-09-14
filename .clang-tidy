@@ -12,7 +12,8 @@ Checks: >
   -readability-braces-around-statements,
 
 WarningsAsErrors: ''
-HeaderFilterRegex: '.*'
+HeaderFilterRegex: ''
+
 FormatStyle: file
 CheckOptions:
   - key: readability-identifier-naming.VariableCase
