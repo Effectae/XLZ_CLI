@@ -1,0 +1,23 @@
+Language: Cpp
+BasedOnStyle: Google
+
+ColumnLimit: 120
+
+DerivePointerAlignment: false
+PointerAlignment: Left
+
+IncludeBlocks: Preserve
+SortIncludes: CaseSensitive
+
+BreakBeforeConceptDeclarations: Allowed
+
+BreakConstructorInitializers: AfterColon
+
+AllowShortFunctionsOnASingleLine: InlineOnly
+AllowShortIfStatementsOnASingleLine: AllIfsAndElse 
+AllowShortLoopsOnASingleLine: true
+
+BinPackParameters: false
+BinPackArguments: false
+
+NamespaceIndentation: None
