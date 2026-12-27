@@ -12,6 +12,7 @@ Checks: >
   -cppcoreguidelines-avoid-magic-numbers,
   -*-avoid-c-arrays,
   -readability-identifier-length,
+  -readability-braces-around-statements,
 
 WarningsAsErrors: >
   bugprone-*,
