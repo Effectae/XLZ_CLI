@@ -65,18 +65,6 @@ struct ReOption {  // NOLINT
   core::option::Opt handler;
 };
 
-template <std::size_t N>
-struct SortedReOptions {
-  using arr_type = std::array<ReOption, N>;
-  arr_type inner;
-
-  constexpr SortedReOptions(arr_type arr) :
-      inner{[&] constexpr -> arr_type {
-        std::ranges::sort(arr, [](ReOption const& a, ReOption const& b) -> bool { return a.name < b.name; });
-        return arr;
-      }} {}
-};
-
 }  // namespace indep
 
 struct GenericMatcher {
@@ -160,6 +148,9 @@ struct Cli : Args... {
           }
         }.template operator()<Args>(),
         ...);
+
+    std::ranges::sort(result,
+                      [](indep::ReOption const& a, indep::ReOption const& b) -> bool { return a.name < b.name; });
     return result;
   }();
 
