@@ -99,7 +99,7 @@ struct Value {
 
   T inner;
   template <class Self>
-  constexpr auto get(this Self&& self) noexcept {
+  constexpr auto get(this Self&& self) noexcept -> decltype(auto) {
     return std::forward<Self>(self).Value<T>::inner;
   }
 };
@@ -120,7 +120,7 @@ struct Option {
   using base_type = opt_base;
 
   template <class Self>
-  constexpr auto get(this Self&& self) noexcept {
+  constexpr auto get(this Self&& self) noexcept -> decltype(auto) {
     return std::forward<Self>(self).base_type::template get<Self>();
   }
 };
@@ -128,7 +128,7 @@ struct Option {
 template <class... Args>
 struct Cli : Args... {
   template <class Base, class Self>
-  constexpr auto get(this Self&& self) {
+  constexpr auto get(this Self&& self) -> decltype(auto) {
     return std::forward<Self>(self).Base::get();
   }
 
