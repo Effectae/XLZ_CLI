@@ -91,7 +91,7 @@ struct GenericMatcher {
     auto const it =
         std::ranges::lower_bound(opts, option, {}, [](indep::CStr const& v) -> std::string_view { return {v}; });
 
-    if (it == opts.end()) [[unlikely]]
+    if (it == opts.end() || std::string_view{*it} != option) [[unlikely]]
       return std::nullopt;
     return std::ranges::distance(opts.begin(), it);
   }
@@ -165,7 +165,7 @@ struct Cli : Args... {
 
   constexpr static arr<indep::CStr> option_names = [] -> arr<indep::CStr> {
     arr<indep::CStr> result;
-    std::ranges::transform_view(sorted_reoptions, &indep::ReOption::name);
+    std::ranges::transform(sorted_reoptions, result.begin(), &indep::ReOption::name);
     return result;
   }();
 
@@ -173,7 +173,7 @@ struct Cli : Args... {
   // compact layout
   constexpr static arr<core::option::Opt> option_handlers = [] -> arr<core::option::Opt> {
     arr<core::option::Opt> result;
-    std::ranges::transform_view(sorted_reoptions, result.begin(), &indep::ReOption::handler);
+    std::ranges::transform(sorted_reoptions, result.begin(), &indep::ReOption::handler);
     return result;
   }();
 

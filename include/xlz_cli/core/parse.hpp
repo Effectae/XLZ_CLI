@@ -12,7 +12,7 @@
 namespace xlz_cli::core::parse {
 
 template <class T>
-concept OptionsMatcher = requires(T const matcher, std::string_view option, std::ptrdiff_t distance) {
+concept OptionsMatcher = requires(T matcher, std::string_view option, std::ptrdiff_t distance) {
   { matcher.find_option(option) } -> std::same_as<std::optional<std::ptrdiff_t>>;
   { matcher.get_handler(distance) } -> std::same_as<option::Opt>;
   { matcher.get_opaque(distance) } -> std::same_as<Opaque>;
