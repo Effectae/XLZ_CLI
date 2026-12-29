@@ -10,7 +10,7 @@
 
 namespace xlz_cli::core::option {
 
-namespace detail {
+namespace indep {
 template <class Result, class... Args>
 struct F;
 
@@ -23,7 +23,7 @@ struct F<Result(Args...)> {
 
   constexpr auto operator()(Args... args) const -> Result { return inner(args...); }
 };
-}  // namespace detail
+}  // namespace indep
 
 using Error = std::variant<std::string_view,  // describe the error by static string
                            std::string,       // dynamic message
@@ -31,8 +31,8 @@ using Error = std::variant<std::string_view,  // describe the error by static st
                            >;
 using Result = std::expected<void, Error>;
 
-struct OptFlag : detail::F<Result(Opaque)> {};
-struct OptArg : detail::F<Result(Opaque, std::string_view)> {};
+struct OptFlag : indep::F<Result(Opaque)> {};
+struct OptArg : indep::F<Result(Opaque, std::string_view)> {};
 
 struct Opt : std::variant<OptFlag, OptArg> {};
 

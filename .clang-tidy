@@ -13,6 +13,7 @@ Checks: >
   -*-avoid-c-arrays,
   -readability-identifier-length,
   -readability-braces-around-statements,
+  -readability-isolate-declaration,
 
 WarningsAsErrors: >
   bugprone-*,
@@ -33,9 +34,11 @@ CheckOptions:
     value: lower_case
   - key: readability-identifier-naming.VariableCase
     value: lower_case
-  - key: readability-identifier-naming.ConstantCase
+  - key: readability-identifier-naming.GlobalConstantCase
     value: UPPER_CASE
   - key: readability-identifier-naming.LocalConstantCase
+    value: lower_case
+  - key: readability-identifier-naming.ClassConstantCase
     value: lower_case
 
   - key: modernize-loop-convert.MinConfidence
