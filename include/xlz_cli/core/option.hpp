@@ -34,6 +34,6 @@ using Result = std::expected<void, Error>;
 struct OptFlag : indep::F<Result(Opaque)> {};
 struct OptArg : indep::F<Result(Opaque, std::string_view)> {};
 
-struct Opt : std::variant<OptFlag, OptArg> {};
+using Opt = std::variant<OptFlag, OptArg>;
 
 }  // namespace xlz_cli::core::option

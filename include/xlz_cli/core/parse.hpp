@@ -7,6 +7,7 @@
 #include <optional>
 #include <ranges>
 #include <string_view>
+#include <utility>
 #include <variant>
 
 namespace xlz_cli::core::parse {
@@ -48,8 +49,8 @@ struct OptionFlagError {
   option::Error error;
 };
 
-struct Status : std::variant<Success, InvalidOption, MissingArgument, OptionArgError, OptionFlagError> {
-  constexpr operator bool() const noexcept { return std::holds_alternative<Success>(*this); }
+struct Status : std::variant<Success, NotOption, InvalidOption, MissingArgument, OptionArgError, OptionFlagError> {
+  explicit constexpr operator bool() const noexcept { return std::holds_alternative<Success>(*this); }
 };
 
 template <class Iter>
@@ -60,27 +61,26 @@ struct Result {
 
 template <std::ranges::forward_range Args, OptionsMatcher Matcher>
   requires std::convertible_to<std::ranges::range_value_t<Args>, std::string_view>
-constexpr auto parse(Args args, Matcher matcher) -> Result<std::ranges::iterator_t<Args>> {
+constexpr auto parse(Args args, Matcher& matcher) -> Result<std::ranges::iterator_t<Args>> {
   auto const begin = std::ranges::begin(args);
   auto const end = std::ranges::end(args);
   auto it = begin;
   for (; it != end; it++) {
     using SV = std::string_view;
     SV const it_str = *it;
-    if (!it_str.starts_with(SV{"--"})) return {it, NotOption{it_str}};
+    if (!it_str.starts_with(SV{"--"})) return {it, {NotOption{it_str}}};
     auto const body = it_str.substr(2);
-    if (body.empty()) break;
+    if (body.empty()) return {++it, {Success{}}};
     auto const pos = body.find('=');
     auto const option_str = body.substr(0, pos);  // extra option from str
     if (auto const option_distance = matcher.find_option(option_str); option_distance) [[likely]] {
       auto const distance = *option_distance;
-      const auto handler = matcher.get_handler(distance);
+      const option::Opt handler = matcher.get_handler(distance);
 
       const auto opaque = matcher.get_opaque(distance);
 
       using Ret = Status;
       auto ret = std::visit(
-          handler,
           indep::Overloaded{
               [&](option::OptFlag const& hl) -> Ret {
                 auto ret = hl(opaque);
@@ -95,13 +95,14 @@ constexpr auto parse(Args args, Matcher matcher) -> Result<std::ranges::iterator
                   return {OptionArgError{.option = option_str, .argument = arg, .error = std::move(ret.error())}};
                 return {Success{}};
               },
-          });
+          },
+          handler);
 
       if (!ret) return {it, std::move(ret)};
 
-    } else return {it, InvalidOption{option_str}};  // NOLINT
+    } else return {it, {InvalidOption{option_str}}};  // NOLINT
   }
-  return {it, Success{}};
+  return {it, {Success{}}};
 }
 
 }  // namespace xlz_cli::core::parse

@@ -4,7 +4,10 @@ namespace xlz_cli::core {
 
 struct Opaque {
   void* inner;
-  constexpr explicit operator void*() const noexcept { return inner; }
+  [[nodiscard]]
+  constexpr auto get() const noexcept -> void* {
+    return inner;
+  }
 };
 
 }  // namespace xlz_cli::core
